@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FBTI：极限飞盘人格测试（2.0 梗王版）</title>
+<style>
+:root {
+  --primary: #F97316;      /* Vibrant Orange */
+  --primary-light: #FFEDD5;
+  --primary-dark: #C2410C;
+  --secondary: #1E293B;    /* Dark Slate */
+  --bg: #FAFAF9;           /* Warm Gray/Paper */
+  --card-bg: #FFFFFF;
+  --text-main: #334155;
+  --text-light: #64748B;
+  --teammate: #10B981;     /* Green */
+  --nemesis: #EF4444;      /* Red */
+  --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+  --radius: 20px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text-main);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+.container {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+/* Landing */
+#landing {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: linear-gradient(135deg, var(--bg) 0%, #FFF7ED 100%);
+}
+#landing h1 {
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: var(--primary-dark);
+  margin-bottom: 0.5rem;
+  letter-spacing: -1px;
+}
+#landing .subtitle {
+  font-size: 1.1rem;
+  color: var(--text-light);
+  margin-bottom: 2rem;
+}
+.btn-start {
+  font-size: 1.2rem;
+  padding: 16px 48px;
+  border: none;
+  border-radius: 50px;
+  background: var(--primary);
+  color: white;
+  cursor: pointer;
+  font-weight: 700;
+  transition: all 0.2s;
+  box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
+}
+.btn-start:hover {
+  transform: translateY(-2px);
+  background: var(--primary-dark);
+  box-shadow: 0 6px 16px rgba(249, 115, 22, 0.4);
+}
+.credits {
+  margin-top: 2rem;
+  font-size: 0.8rem;
+  color: var(--text-light);
+}
+.credits a { color: var(--primary); text-decoration: none; }
+
+/* Quiz */
+#quiz { display: none; padding-bottom: 120px; }
+.quiz-header {
+  position: sticky;
+  top: 0;
+  background: rgba(250, 250, 249, 0.95);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  padding: 16px 0;
+  z-index: 100;
+  border-bottom: 1px solid #E7E5E4;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.quiz-header h2 {
+  font-size: 1rem;
+  color: var(--primary-dark);
+  font-weight: 700;
+}
+.progress-wrap {
+  width: 100px;
+  height: 6px;
+  background: #E7E5E4;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--primary);
+  transition: width 0.3s;
+}
+
+.section-header {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--primary-dark);
+  margin: 2rem 0 1rem;
+  padding: 8px 12px;
+  background: var(--primary-light);
+  border-radius: 8px;
+  border-left: 4px solid var(--primary);
+}
+
+.question-card {
+  background: var(--card-bg);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 16px;
+  border: 1px solid #E7E5E4;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+  transition: all 0.2s;
+}
+.question-card.answered {
+  border-color: var(--primary);
+  background: #FFF7ED;
+  box-shadow: 0 4px 12px rgba(249, 115, 22, 0.05);
+}
+.q-number {
+  font-size: 0.75rem;
+  color: var(--text-light);
+  margin-bottom: 8px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.q-text {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-bottom: 16px;
+  color: var(--secondary);
+  line-height: 1.5;
+}
+.options { display: flex; flex-direction: column; gap: 10px; }
+
+.opt-btn {
+  padding: 14px 16px;
+  border: 2px solid #E7E5E4;
+  border-radius: 12px;
+  background: #FAFAF9;
+  color: var(--text-main);
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.15s;
+  text-align: left;
+  line-height: 1.4;
+}
+.opt-btn:hover {
+  border-color: var(--primary);
+  background: #FFF7ED;
+}
+.opt-btn.selected {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(249, 115, 22, 0.15);
+}
+
+/* Multi-select hint */
+.multi-hint {
+  margin-top: 12px;
+  font-size: 0.8rem;
+  color: var(--text-light);
+  font-style: italic;
+}
+
+/* Submit */
+.submit-section {
+  text-align: center;
+  padding: 2rem 0;
+}
+.btn-submit {
+  font-size: 1.1rem;
+  padding: 16px 56px;
+  border: none;
+  border-radius: 50px;
+  background: var(--primary);
+  color: white;
+  cursor: pointer;
+  font-weight: 800;
+  transition: all 0.2s;
+  box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
+}
+.btn-submit:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: var(--primary-dark);
+  box-shadow: 0 6px 16px rgba(249, 115, 22, 0.4);
+}
+.btn-submit:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Result */
+#result { display: none; padding: 20px 0 40px; }
+
+.result-card {
+  background: #FFFFFF;
+  border-radius: 24px;
+  padding: 32px 24px 24px;
+  box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.08);
+  border: 1px solid #F3F4F6;
+  animation: fadeIn 0.5s ease;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+/* Decorative background blob */
+.result-card::before {
+  content: "";
+  position: absolute;
+  top: -50px;
+  right: -50px;
+  width: 200px;
+  height: 200px;
+  background: radial-gradient(circle, var(--primary-light) 0%, transparent 70%);
+  opacity: 0.6;
+  z-index: 0;
+  pointer-events: none;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Header of Result */
+.result-header {
+  margin-bottom: 24px;
+  position: relative;
+}
+.result-emoji { font-size: 3.5rem; margin-bottom: 8px; display: block; }
+.result-name {
+  font-size: 0.9rem;
+  color: var(--primary);
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.result-chinese {
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: var(--secondary);
+  margin: 4px 0 12px;
+}
+.result-tags {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.tag {
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.match-badge {
+  display: inline-block;
+  background: var(--secondary);
+  color: white;
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+/* Portrait Section */
+.portrait-section {
+  background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+  border-radius: 16px;
+  padding: 20px;
+  margin: 24px 0;
+  text-align: left;
+  border: 1px solid #FDE68A;
+  position: relative;
+  z-index: 1;
+}
+.portrait-title {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--primary-dark);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.portrait-text {
+  font-size: 0.95rem;
+  color: #475569;
+  line-height: 1.7;
+  margin-bottom: 16px;
+}
+.pseudo-truth {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 12px;
+}
+.mini-card {
+  background: white;
+  padding: 12px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  text-align: left;
+}
+.mini-label {
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 4px;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+.mini-text {
+  color: var(--text-light);
+  line-height: 1.5;
+}
+
+/* Teammates & Nemesis */
+.relations-section {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 28px 0 0;
+  position: relative;
+  z-index: 1;
+}
+.relation-box {
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  border-radius: 16px;
+  padding: 20px 16px;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+}
+.relation-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  flex-shrink: 0;
+}
+.relation-icon.tm { background: #ECFDF5; }
+.relation-icon.nem { background: #FEF2F2; }
+.relation-info { flex: 1; }
+.relation-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 2px;
+}
+.relation-box.teammate .relation-label { color: #059669; }
+.relation-box.nemesis .relation-label { color: #DC2626; }
+.relation-value {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--secondary);
+}
+.relation-desc {
+  font-size: 0.8rem;
+  color: var(--text-light);
+  margin-top: 2px;
+}
+
+/* Share Footer */
+.share-footer {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px dashed #E7E5E4;
+  font-size: 0.8rem;
+  color: var(--text-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+
+.btn-restart {
+  display: block;
+  margin: 24px auto 0;
+  font-size: 1rem;
+  padding: 14px 36px;
+  border: 2px solid var(--primary);
+  border-radius: 50px;
+  background: transparent;
+  color: var(--primary);
+  cursor: pointer;
+  font-weight: 700;
+  transition: all 0.2s;
+}
+.btn-restart:hover {
+  background: var(--primary);
+  color: white;
+}
+
+/* Mobile Responsive */
+@media (max-width: 600px) {
+  #landing h1 { font-size: 2rem; }
+  .result-card { padding: 24px 16px; border-radius: 20px; }
+  .result-chinese { font-size: 1.5rem; }
+  .pseudo-truth { grid-template-columns: 1fr; gap: 12px; }
+  .relations-section { grid-template-columns: 1fr; gap: 16px; }
+  .relation-box { padding: 16px; }
+  .share-footer { flex-direction: column; }
+}
+
+@media (max-width: 420px) {
+  .relations-section {
+    grid-template-columns: 1fr;
+  }
+  .relation-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .relation-label {
+    margin-bottom: 0;
+    margin-right: 12px;
+    min-width: 80px;
+  }
+}
+
+</style>
+</head>
+<body>
+<div class="container">
+  <div id="landing">
+    <h1>FBTI 极限飞盘人格测试</h1>
+    <p class="subtitle">2.0 梗王版 — 30 题测出你的盘场 DNA</p>
+    <button class="btn-start" onclick="startTest()">开始测试</button>
+    <div class="credits">
+      <p>参考 <a href="https://sbti.unun.dev" target="_blank">SBTI</a> | 飞盘精神：Know the Rules, Play Fair, Self-Officiate</p>
+    </div>
+  </div>
+
+  <div id="quiz">
+    <div class="quiz-header">
+      <h2>FBTI 极限飞盘人格测试</h2>
+      <div class="progress-wrap"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+    <div id="questionsList"></div>
+    <div class="submit-section">
+      <button class="btn-submit" id="submitBtn" onclick="showResult()" disabled>提交答卷</button>
+    </div>
+  </div>
+
+  <div id="result"></div>
+</div>
+
+<script>
+// ========== 题目数据 ==========
+const questions = [
+  // 第一部分：自我模型
+  { section: "第一部分：自我模型", q: "在一场高强度 Match 中，你发现对面防你的是个全国冠军级的大腿，你第一反应是：", opts: [
+    { text: "A. 完蛋，今天要把牢底坐穿了，求轻虐", scores: { S1: 1 } },
+    { text: "B. 机会难得，刚好看看差距在哪", scores: { S1: 2 } },
+    { text: "C. 谁还是个腿了？直接上身体，让他知道什么叫野路子王", scores: { S1: 3 } }
+  ]},
+  { section: "", q: "换上了一双 1500 块的高端美式橄榄盘鞋，第一场比赛却被对方穿 100 块胶鞋的大学生生吃拉爆了，你会：", opts: [
+    { text: "A. 严重怀疑人生，觉得这辈子不适合飞盘", scores: { S1: 1 } },
+    { text: "B. 认为是今天草地太滑，鞋还没磨合好", scores: { S1: 2 } },
+    { text: "C. 没关系，鞋帅就够了，输赢是暂时的", scores: { S1: 3 } }
+  ]},
+  { section: "", q: "你认为自己在队内的存在感更像是：", opts: [
+    { text: "A. 那个在场边疯狂喊 Up! Up! 的拉拉队长", scores: { S2: 1 } },
+    { text: "B. 哪里需要哪里搬的万金油", scores: { S2: 2 } },
+    { text: "C. 唯一的真核，盘没经我手这分都不算数", scores: { S2: 3 } }
+  ]},
+  { section: "", q: "当队里的大腿指出你跑位重叠了，你的第一反应是：", opts: [
+    { text: "A. 有点尴尬，但会努力记住并尝试修正", scores: { S2: 2 } },
+    { text: "B. 表面听着，心里觉得我就随便打打，你别太认真", scores: { S2: 1 } },
+    { text: "C. 狂喜！赶紧追着大腿问：那该怎么切？你再教教我！", scores: { S2: 3 } }
+  ]},
+  { section: "", q: "关于飞盘精神，你内心的真实 OS 是：", opts: [
+    { text: "A. 只要赢了，我就是飞盘精神的化身", scores: { S3: 1 } },
+    { text: "B. 流程还是要走的，但关键分该争还是得争", scores: { S3: 2 } },
+    { text: "C. 哪怕输掉比赛，我的 Self-Refer 也要优雅且公正", scores: { S3: 3 } }
+  ]},
+
+  // 第二部分：情感模型
+  { section: "第二部分：情感模型", q: "队友在领先 3 分的情况下，接连丢了三个 Dead Ball，此时你的状态是：", opts: [
+    { text: "A. 脸上笑嘻嘻，心里已经想晚饭吃啥了", scores: { E1: 3 } },
+    { text: "B. 礼貌性鼓励，但防守时开始消极怠工", scores: { E2: 2 } },
+    { text: "C. 血压飙升，虽然不说话，但表情已经想把对方物理超度", scores: { E2: 3 } }
+  ]},
+  { section: "", q: "比赛结束后，队长说要带大家复盘录像，你会：", opts: [
+    { text: "A. 我妈喊我回家吃饭，先撤了", scores: { E3: 3 } },
+    { text: "B. 发群里吧，我有空会看的（其实不看）", scores: { E3: 2 } },
+    { text: "C. 走走走！我正好想分析一下那个转体 360 度接盘失败的原因", scores: { E2: 3 } }
+  ]},
+  { section: "", q: "你所在的队伍在淘汰赛第一轮就被零封淘汰，你的第一反应是：", opts: [
+    { text: "A. 痛苦面具，甚至想当场退群", scores: { E1: 1 } },
+    { text: "B. 遗憾，但很快开始约大家晚上去吃哪家火锅", scores: { E1: 2 } },
+    { text: "C. 无所谓，今天刚好可以早点回家刷剧", scores: { E1: 3 } }
+  ]},
+
+  // 第三部分：态度模型
+  { section: "第三部分：态度模型", q: "你觉得一场完美的飞盘局应该包含：", opts: [
+    { text: "A. 30 分钟打盘，2 小时拍照，全员颜值在线", scores: { A1: 1 } },
+    { text: "B. 势均力敌，有汗水也有欢笑", scores: { A1: 2 } },
+    { text: "C. 极致竞技，裁判级判罚，Layout 到草皮翻飞", scores: { A1: 3 } }
+  ]},
+  { section: "", q: "当队长在讲解一套复杂的五人拉链式堆叠转斜切战术时，你的大脑：", opts: [
+    { text: "A. 不听不听，王八念经", scores: { A2: 1 } },
+    { text: "B. 懂了 50%，打算跑位时跟着前面的哥们跑", scores: { A2: 2 } },
+    { text: "C. 已经开始纠正队长的战术漏洞并提出 3 种改进方案", scores: { A2: 3 } }
+  ]},
+  { section: "", q: "在一场没有观察员的友谊赛中，你明明踩线了但对方没看见，你会：", opts: [
+    { text: "A. 主动承认踩线，交出盘权", scores: { A2: 3 } },
+    { text: "B. 装死，如果对方不叫，我就继续打", scores: { A2: 2 } },
+    { text: "C. 把脚悄悄往回缩一点，假装啥也没发生", scores: { A2: 1 } }
+  ]},
+  { section: "", q: "在焦灼的比赛中，你明显走步了，但防守人没看清也没叫，你会：", opts: [
+    { text: "A. 诚实主动示意自己走步了，盘回退一步", scores: { A2: 3 } },
+    { text: "B. 就地停住赶快传出去，只要传得快，走步就追不上我", scores: { A2: 2 } },
+    { text: "C. 继续进攻，竞技体育的事，怎么能算走步呢", scores: { A2: 1 } }
+  ]},
+
+  // 第四部分：行动驱动模型
+  { section: "第四部分：行动驱动模型", q: "当你在场边看到一个巨大的长盘飞过你头顶，你会：", opts: [
+    { text: "A. 象征性跑两步，然后摊手表示：这谁接得住", scores: { Ac3: 1 } },
+    { text: "B. 保持匀速追赶，等盘落地", scores: { Ac3: 2 } },
+    { text: "C. 直接起跳，哪怕大概率接不到也要贡献一个 Layout 镜头", scores: { Ac3: 3 } }
+  ]},
+  { section: "", q: "作为 Handler，当你看到对面 3 人包夹，队友全在远端时：", opts: [
+    { text: "A. 闭眼一个 Hammer 甩过去，剩下的交给上帝", scores: { Ac2: 1 } },
+    { text: "B. 找最近的支援手，稳健 Dump 盘", scores: { Ac2: 2 } },
+    { text: "C. 各种假动作晃人，试图秀一个 Inside Break", scores: { Ac2: 3 } }
+  ]},
+  { section: "", q: "关于训练，你的习惯是：", opts: [
+    { text: "A. 只有比赛才出现，平时群里雷打不动", scores: { Ac1: 1 } },
+    { text: "B. 偶尔去健身房练练，视心情而定", scores: { Ac1: 2 } },
+    { text: "C. 负重深蹲、间歇跑、百次扔盘，我的字典里没有休息", scores: { Ac1: 3 } }
+  ]},
+  { section: "", q: "当持盘在底线，看到队友在 Open Side 有空位，但你想挑战高难度 Inside Break：", opts: [
+    { text: "A. 稳健第一，把盘给 Open Side", scores: { Ac2: 2 } },
+    { text: "B. 犹豫一下，最后还是给了稳健位", scores: { Ac2: 1 } },
+    { text: "C. 毫不犹豫强行挑战 Inside，进了就是集锦", scores: { Ac2: 3 } }
+  ]},
+  { section: "", q: "关于练盘，你的真实情况是：", opts: [
+    { text: "A. 买了一堆盘放在家里，主要用来垫桌子或者喂狗", scores: { Ac3: 1 } },
+    { text: "B. 只有到了正式打盘的那天才摸盘", scores: { Ac3: 2 } },
+    { text: "C. 每周至少固定练习两次扔盘", scores: { Ac3: 3 } }
+  ]},
+  { section: "", q: "在一场比赛中，你更倾向于：", opts: [
+    { text: "A. 尝试各种花哨动作，哪怕失误也觉得好玩", scores: { Ac3: 3 } },
+    { text: "B. 追求极致的稳健，只接最有把握的盘，只传最安全的位", scores: { Ac3: 1 } },
+    { text: "C. 正常发挥，偶尔灵光一现", scores: { Ac3: 2 } }
+  ]},
+
+  // 第五部分：社会模型
+  { section: "第五部分：社会模型", q: "关于飞盘搭子，你最不能忍受的是：", opts: [
+    { text: "A. 盘技太烂，接不住我的爱", scores: { So2: 1 } },
+    { text: "B. 迟到而且还不带盘，纯纯来蹭水蹭盘", scores: { So2: 2 } },
+    { text: "C. 压力怪附体，指责队友搞得大家不开心", scores: { So2: 3 } }
+  ]},
+  { section: "", q: "比赛结束后，你会迫不及待的问摄影师照片出来了没有：", opts: [
+    { text: "A. 随缘，摄影师发群里就看，不发也行", scores: { So3: 1 } },
+    { text: "B. 会去群里翻翻有没有自己的帅照", scores: { So3: 2 } },
+    { text: "C. 直接私聊摄影师：哥，我的那个 Layout 抓到了吗？求原图！", scores: { So3: 3 } }
+  ]},
+  { section: "", q: "如果你对象刚好在对面防守你，你会：", opts: [
+    { text: "A. 故意放水，让他/她拿分，顺便展示你的温柔", scores: { So1: 3 } },
+    { text: "B. 公事公办，甚至更卖力地盖他/她", scores: { So1: 2 } },
+    { text: "C. 陷入纠结，导致自己连续出现低级失误", scores: { So1: 1 } }
+  ]},
+  { section: "", q: "队伍里来了一个完全不会扔盘、跑位乱钻的纯萌新，你的态度是：", opts: [
+    { text: "A. 疯狂暗示队长：下次能别给这种人报中高级场吗", scores: { So1: 1 } },
+    { text: "B. 保持礼貌，但跑位时会下意识离他远点", scores: { So1: 2 } },
+    { text: "C. 主动过去带他，哪怕这局自己不接盘也行", scores: { So1: 3 } }
+  ]},
+  { section: "", q: "如果有人在小红书发帖酸你是飞盘媛/渣男，你会：", opts: [
+    { text: "A. 随他说去，甚至想回复一句你说得对", scores: { So3: 1 } },
+    { text: "B. 默默拉黑，觉得这种人简直没见过世面", scores: { So3: 2 } },
+    { text: "C. 战斗力爆表，直接回复 500 字长文回怼", scores: { So3: 3 } }
+  ]},
+  { section: "", q: "在一支新队伍里，你通常的状态是：", opts: [
+    { text: "A. 社交恐怖分子，迅速和所有人打成一片", scores: { So1: 3 } },
+    { text: "B. 默默打盘，只和认识的人说话，不熟的就点头微笑", scores: { So1: 2 } },
+    { text: "C. 纯隐形人，打完即走，群里从不发言", scores: { So1: 1 } }
+  ]},
+
+  // 第六部分：特殊触发/盲选题
+  { section: "第六部分：特殊触发/盲选题", q: "此题没有题目，请根据直觉选一个你最喜欢的扔盘动作：", opts: [
+    { text: "A. 正手 Flick", scores: {} },
+    { text: "B. 反手 Backhand", scores: {} },
+    { text: "C. 骚气逼人的 Scoober", scores: {} },
+    { text: "D. 信仰长刀 Hammer", scores: {} }
+  ]},
+  { section: "", q: "关于装备，你的变身完整度是：", opts: [
+    { text: "A. 穿着普通的 T 恤短裤和跑鞋就上场了", scores: { Gear: 1 } },
+    { text: "B. 止汗带、护膝、手套、防滑喷雾一应俱全", scores: { Gear: 2 } },
+    { text: "C. 必须是特定品牌联名，连水壶和背包都要是限量版的", scores: { Gear: 3 } }
+  ]},
+  { section: "", q: "您平时除了飞盘，还有什么爱好？", multi: true, opts: [
+    { text: "A. 吃喝拉撒", scores: {}, value: "A" },
+    { text: "B. 撸铁/健身", scores: {}, value: "B" },
+    { text: "C. 饮酒/蹦迪", scores: {}, value: "C" },
+    { text: "D. 摄影/修图", scores: {}, value: "D" }
+  ]},
+  { section: "", q: "你认为飞盘这辈子最爽的瞬间是？", opts: [
+    { text: "A. 朋友圈点赞破百的那一刻", scores: {} },
+    { text: "B. 极限 Layout 接到盘的那一刻", scores: {} },
+    { text: "C. 赛后大口喝冰可乐的那一刻", scores: {} }
+  ]},
+  { section: "", q: "飞盘对你来说在生活里的定位是：", opts: [
+    { text: "A. 绝对的核心爱好，每周不打个两三场就浑身难受", scores: { A3: 3 } },
+    { text: "B. 一种性价比不错的健身方式，有空就去，没空拉倒", scores: { A3: 2 } },
+    { text: "C. 随大流的社交活动，主要是因为朋友们都去", scores: { A3: 1 } }
+  ]},
+  { section: "", q: "作为 Cutter，当盘在空中，对手也同时起跳时，你会：", opts: [
+    { text: "A. 哪怕撞个满怀也要硬碰硬，这分我拿定了", scores: { Ac2: 3 } },
+    { text: "B. 稍微收力，安全第一，大不了下一分再追", scores: { Ac2: 1 } },
+    { text: "C. 尽力而为，在不受伤的前提下卡住位置", scores: { Ac2: 2 } }
+  ]},
+];
+
+// ========== 人格原型 ==========
+const dimensionOrder = ['S1','S2','S3','E1','E2','E3','A1','A2','A3','Ac1','Ac2','Ac3','So1','So2','So3'];
+
+const prototypes = {
+  'THE_LEG': {
+    name: 'THE LEG', chinese: '核心大腿', emoji: '\uD83E\uDDB5',
+    vector: [3,3,3,3,3,3,3,3,3,3,3,3,3,3,3],
+        teammate: '可靠螺丝钉 (完美辅助)',
+    nemesis: '长刀上瘾者 (太独)',
+tags: ['#盘场终极生物', '#人形外挂'],
+    portrait: '盘场上的终极生物，其存在就是为了证明人类与人类之间的差距比狗还大。他接盘的瞬间自带慢动作滤镜，而在防守时，他快得像一道残影，让你怀疑他是不是偷偷开了瞬移挂。当全队都累得像刚从水里捞出来的死狗时，他还能完成一个 50 米冲刺接 Layout。',
+    pseudoscience: '这种人的小脑发育已经超越了地球大气层的束缚。由于 S1 和 Ac3 指标满格，他的大脑会自动屏蔽疲劳信号，将"赢"视为唯一的氧气来源。',
+    truth: '他唯一的弱点是：如果队友太菜，他会因为长时间单带而产生一种"我是不是在玩单机游戏"的空虚感。'
+  },
+  'POSE_GOD': {
+    name: 'POSE GOD', chinese: '小红书战神', emoji: '\uD83D\uDCF8',
+    vector: [1,1,1,2,1,2,1,2,1,1,1,1,2,1,3],
+        teammate: '装备党 (互相拍照)',
+    nemesis: '沉默跑位机 (不配合摆拍)',
+tags: ['#构图大师', '#发带决定实力'],
+    portrait: '这种人的飞盘技术主要体现在构图和修图上。他可能分不清正手和反手，但他一定知道哪种发带最显脸小，以及哪个角度的 Layout 拍出来最像职业选手。只要看到镜头，他会瞬间从林黛玉变身奥林匹克选手，哪怕只是为了捡个盘，也要做出一个优美的天鹅湖起跳姿势。',
+    pseudoscience: '这是典型的"多巴胺资产阶级"。他打的不是盘，是朋友圈的社交额度。So3 的极高分意味着他的汗水必须转化为点赞数才有物理意义。',
+    truth: '比赛结束后，他的衣服可能还是干的，但手机相册已经爆仓了。'
+  },
+  'LAWN_MOWER': {
+    name: 'LAWN MOWER', chinese: '草坪收割机', emoji: '\uD83C\uDF3F',
+    vector: [2,3,2,1,3,3,2,1,2,3,3,3,2,3,2],
+        teammate: '赛后 MVP (心态好)',
+    nemesis: '规则大法官 (动作太危险)',
+tags: ['#膝盖杀手', '#草皮终结者'],
+    portrait: '这种人是草坪的噩梦，膝盖的仇人。他的人生信条是"盘能不能接到不一定，但我一定要在草地上滑出一道优美的沟壑"。他在场上不是在扑盘，就是在准备扑盘的路上，有时候盘明明就在手边，他非要加戏表演一个"平地摔式 Layout"，并在倒地后露出一副"虽死犹荣"的表情。',
+    pseudoscience: '这种人的本体其实是磁铁，专门吸引地面。低 A2 指标让他们觉得"站着打盘是对这项运动的侮辱"。',
+    truth: '他的家里没有一双袜子是完整的，全是草渍和破洞。'
+  },
+  'DUMP_MASTER': {
+    name: 'DUMP MASTER', chinese: '回盘老司机', emoji: '\uD83D\uDC22',
+    vector: [2,1,3,2,3,2,2,3,3,1,3,2,2,2,2],
+        teammate: '核心大腿 (你传球他得分)',
+    nemesis: '场边懂哥 (嫌你慢)',
+tags: ['#稳健第一', '#太极传人'],
+    portrait: '这种人极其稳健，稳得让人想报警。哪怕前面空无一人，只要他拿到盘，第一反应一定是回头找他的 Handler 大腿，眼神中充满了"这盘烫手，哥你接着"的谦卑。他是战术上的缩头乌龟，却是团队里的续命仙丹，只要他拿盘，节奏就会瞬间慢到像是在打太极拳。',
+    pseudoscience: '典型的"风险厌恶型人格"。高 A2 和 Ac2 分布意味着他把盘权看得比生命还重要，宁愿磨蹭 10 分钟，绝不冒险传 10 厘米。',
+    truth: '虽然他从不丢盘，但他这一局也从没让盘往前推进超过 5 米。'
+  },
+  'HAMMER_ADDICT': {
+    name: 'HAMMER ADDICT', chinese: '长刀上瘾者', emoji: '\uD83D\uDD28',
+    vector: [2,1,3,2,3,1,2,1,2,3,1,3,2,1,3],
+        teammate: '草坪收割机 (一起疯)',
+    nemesis: '核心大腿 (嫌弃你乱传)',
+tags: ['#赌徒眼神', '#Hero or Zero'],
+    portrait: '这种人的眼里没有队友，只有对方的得分区。只要盘一到手，他的眼神就会变得像赌徒一样狂热，不管队友是在 1 米处还是 100 米处，他永远选择那个高耸入云的长刀，然后看着盘在空中被风吹进隔壁的草丛里。传丢了之后，他还会摊摊手，露出一副"你们凡人不懂艺术"的忧伤感。',
+    pseudoscience: '这种人的脑回路中缺少了"中短程连接"。他只对那种能产生英雄幻觉的高风险行为有反应。',
+    truth: '只要他上场，全队就做好了疯狂往回跑防守的心理准备。'
+  },
+  'GHOST_CUTTER': {
+    name: 'GHOST CUTTER', chinese: '透明切入者', emoji: '\uD83D\uDC7B',
+    vector: [2,2,2,1,3,1,3,3,3,1,1,1,1,2,1],
+        teammate: '核心大腿 (能发现你的跑位)',
+    nemesis: '场边懂哥 (指挥你但你不理)',
+tags: ['#量子颗粒', '#无效勤奋'],
+    portrait: '他是盘场上的量子颗粒，处于"存在"与"不存在"的叠加态。他跑得比谁都勤快，切入的角度比教科书还标准，但他跑位时的存在感低到 Handler 甚至会直接把盘扔在他后脑勺上，然后惊讶地问："哎？你什么时候在那的？"',
+    pseudoscience: '他的 S2（自我清晰度）太低，导致在球场这种高能环境中被自动"背景化"。这是一种极其罕见的无效勤奋。',
+    truth: '跑了一整场，触盘次数 0，唯一的成就感是：今天微信步数第一。'
+  },
+  'SIDELINE_COACH': {
+    name: 'SIDELINE COACH', chinese: '场边懂哥', emoji: '\uD83D\uDCE2',
+    vector: [1,3,2,1,2,1,3,2,3,1,2,1,3,2,1],
+        teammate: '规则大法官 (一起辩论)',
+    nemesis: '草坪收割机 (不听指挥)',
+tags: ['#场外瓜迪奥拉', '#场上植物人'],
+    portrait: '这种人在场下是瓜迪奥拉，在场上是植物大战僵尸里的坚果。他最擅长背着手在场边疯狂输出，嗓门比喇叭还响，甚至能指挥对手怎么防守。一旦他被换上场，他会立刻陷入一种"我是谁，我在哪，这盘怎么这么重"的迷茫感中，跑两步就开始扶膝盖。',
+    pseudoscience: '典型的"认知盈余代偿"。因为 Ac3 指标低，他必须通过超量的 So3（表达）来弥补自己接不到盘的失落。',
+    truth: '他的理论水平能拿全国冠军，但他的体力甚至支撑不到他跑完一个开场。'
+  },
+  'RULE_LAWYER': {
+    name: 'RULE LAWYER', chinese: '规则大法官', emoji: '\u2696\uFE0F',
+    vector: [2,1,3,1,3,3,3,3,2,2,1,2,1,3,1],
+        teammate: '好学优等生 (一起读规则)',
+    nemesis: '长刀上瘾者 (不按套路出牌)',
+tags: ['#刑法典玩家', '#司考面试'],
+    portrait: '对这种人来说，飞盘精神是一本刑法典。当你还在为了得分欢呼时，他已经从兜里掏出了虚拟的规则书，开始严肃地和你讨论：由于你刚才接盘时左脚大拇指先着地导致了 0.01 厘米的位移，这构成了走步。哪怕是友谊赛，他也能和你辩论到天黑，直到最后大家想把盘塞进他嘴里。',
+    pseudoscience: '这种人的 A2 维度已经异化。他追求的不是进球的快感，而是辩论赢了之后的法理快感。',
+    truth: '没人愿意和他对位，因为和他打球像是在参加司考面试。'
+  },
+  'GEAR_ENTHUSIAST': {
+    name: 'GEAR ENTHUSIAST', chinese: '装备党', emoji: '\uD83C\uDF92',
+    vector: [2,1,1,1,3,2,2,1,2,1,2,1,1,3,3],
+        teammate: '小红书战神 (审美一致)',
+    nemesis: '周末打工盘友 (穿拖鞋来)',
+tags: ['#氪金玩家', '#材料的胜利'],
+    portrait: '他的装备足以让他去南极科考或者参加特种兵选拔。他全副武装到每一个关节，光是热身喷雾就要喷掉半瓶。虽然由于 Ac3 指标太低，他接盘的成功率和萌新差不多，但在场边整理护膝的姿势，能让所有大腿都感到压力。',
+    pseudoscience: '这是典型的"氪金玩家心态"。高 Gear 分布说明他认为装备是肉体的延伸，材料的强度可以填补技术的荒芜。',
+    truth: '他的装备总价可以买下半个飞盘队的资产。'
+  },
+  'DEAD_BALL_MAGNET': {
+    name: 'DEAD-BALL MAGNET', chinese: '吸死盘体质', emoji: '\uD83E\uDDF2',
+    vector: [1,1,2,1,2,1,2,2,2,1,2,1,3,3,3],
+        teammate: '可靠螺丝钉 (帮你兜底)',
+    nemesis: '场边懂哥 (一直碎碎念)',
+tags: ['#墨菲定律化身', '#盘长刺了'],
+    portrait: '这种人的手是被上帝诅咒过的。即使 Handler 把盘精准地喂进他的怀里，他也能在众目睽睽之下表演出一种"这盘长刺了"或者"这盘有毒"的惊恐感，然后看着盘从他指缝中滑落。掉盘后，他会低头深情地看一眼自己的右手，仿佛那是某种不听话的异肢。',
+    pseudoscience: '这种人的本体是"墨菲定律"的化身。他的大脑在接盘瞬间会产生特异性的短路。',
+    truth: '只要他出现在得分区，对面的防守队员都会露出一副"看戏"的轻松表情。'
+  },
+  'PARTY_ANIMAL': {
+    name: 'PARTY ANIMAL', chinese: '赛后 MVP', emoji: '\uD83C\uDF7B',
+    vector: [2,2,2,3,1,3,1,2,1,1,2,2,3,2,3],
+        teammate: '周末打工盘友 (主打陪伴)',
+    nemesis: '核心大腿 (嫌你不认真)',
+tags: ['#精酿王者', '#飞盘只是热身'],
+    portrait: '这种人来打盘纯粹是为了给晚上的酒局做个热身运动。他在场上的表现像是刚睡醒，但在赛后的精酿吧里，他是真正的王者。他能记得全场每一个人的名字和八卦，却不记得刚才比分是多少。他认为飞盘这种运动，最大的意义就在于那一口冰镇可乐（或者精酿）。',
+    pseudoscience: '飞盘对他来说是"社交催化剂"。他的能量代谢系统在酒精环境下才会达到 H 级。',
+    truth: '如果比赛结束后没有烧烤摊开门，他下周绝对不会再来。'
+  },
+  'GIGILORD': {
+    name: 'GIGILORD', chinese: '飞盘外星人', emoji: '\uD83D\uDC7D',
+    vector: [2,1,2,2,1,2,2,1,2,1,2,1,2,1,2],
+        teammate: '另一个外星人 (同频共振)',
+    nemesis: '所有人 (无法预测)',
+tags: ['#熵增现象', '#猫薄荷驱动'],
+    portrait: '这种人的打法不属于目前已知的任何地球流派。他可能在防守对方 Handler 时突然开始跳大神，或者在接盘成功的瞬间，因为太兴奋而给自己磕了个响头。他的跑位毫无逻辑，像是被猫薄荷控制的流浪猫，让队友和对手都陷入了深深的不可知论危机。',
+    pseudoscience: '这是飞盘界的"熵增现象"。他的神经系统直接跳过了逻辑层，由纯粹的潜意识驱动。',
+    truth: '虽然他经常乱来，但有时候这种乱来竟然能得分，这才是最让人绝望的。'
+  },
+  'THE_STAPLE': {
+    name: 'THE STAPLE', chinese: '可靠螺丝钉', emoji: '\uD83D\uDD29',
+    vector: [2,2,2,2,2,2,2,2,2,2,2,2,2,2,2],
+        teammate: '所有人 (万金油)',
+    nemesis: '无 (大家都爱你)',
+tags: ['#定海神针', '#飞盘白米饭'],
+    portrait: '这种人是盘场的"定海神针"。他没有毁天灭地的长刀，也不会在接盘时给自己磕头，但他永远出现在他该出现的位置。他接盘不花哨但很稳，传盘不惊艳但不出错。他就像是飞盘场上的白米饭，虽然不刺激，但缺了他就没法开席。',
+    pseudoscience: '极高的"稳态平衡能力"。所有维度均处于中位值，意味着他拥有完美的抗干扰系统，能自动过滤掉场上的浮躁和极端。',
+    truth: '队长最喜欢的球员。虽然他拿不到 MVP，但他是那个能在落后 5 分时默默帮你把比分追回来的人。'
+  },
+  'EAGER_ROOKIE': {
+    name: 'EAGER ROOKIE', chinese: '好学优等生', emoji: '\uD83D\uDCDA',
+    vector: [1,2,2,2,2,2,2,3,2,2,2,2,2,3,2],
+        teammate: '场边懂哥 (好为人师)',
+    nemesis: '装备党 (氪金碾压)',
+tags: ['#规则手册读者', '#俯卧撑式自责'],
+    portrait: '这种人通常入坑不久，但态度端正得让人害怕。他在场上会因为跑错了一个位而自责到想原地俯卧撑，手里永远拿着那张战术板研究"五人拉链跑法"。虽然技术还在进阶期，但他的飞盘精神绝对是全场最高的，甚至会因为自己不小心碰到了对方的指甲盖而诚恳道歉 3 分钟。',
+    pseudoscience: '处于"认知高速扩张期"。高 A2 和高 S3 意味着他正在通过规则建立自己的安全感。',
+    truth: '他可能是全队唯一一个真的读完了整本 WFDF 规则手册的人。'
+  },
+  'WEEKEND_WARRIOR': {
+    name: 'WEEKEND WARRIOR', chinese: '周末打工盘友', emoji: '\uD83D\uDCBC',
+    vector: [2,2,2,1,2,2,2,1,2,1,2,2,1,2,2],
+        teammate: '赛后 MVP (赛后酒局)',
+    nemesis: '核心大腿 (太卷了)',
+tags: ['#打工人解毒剂', '#下雨就取消'],
+    portrait: '对他来说，飞盘是"打工生活的解毒剂"。他不在乎什么是 Vertical Stack，也不在乎今天穿的是不是最新款。他唯一的诉求就是：跑一跑，出点汗，别受伤，明天还得上班。他在场上表现得很随和，接到盘会嘿嘿一笑，掉盘了也会无奈地挠挠头，主打一个"重在参与"。',
+    pseudoscience: '"低能耗运动模式"的实践者。他的 E2（投入度）和 Ac1（动机）处于节能状态，是为了保护打工人的心理余量。',
+    truth: '如果今天下雨，他会是第一个在群里发"要不取消吧"的人。'
+  },
+  'SILENT_CUTTER': {
+    name: 'SILENT CUTTER', chinese: '沉默跑位机', emoji: '\uD83E\uDD2B',
+    vector: [2,3,2,1,2,1,1,2,2,3,3,2,1,1,1],
+        teammate: '核心大腿 (喂饼默契)',
+    nemesis: '场边懂哥 (太吵了)',
+tags: ['#功能性导向', '#深藏功与名'],
+    portrait: '这种人话不多，但步子快。他在场上不参与任何争论，也不在乎出不出片，他只是默默地跑位、切入、接盘、回传。他像一个无声的幽灵，在 Handler 需要的时候准时出现在 45 度角。打完盘后，他会礼貌地点点头，背上包就走，深藏功与名。',
+    pseudoscience: '典型的"功能性导向人格"。他剥离了飞盘的社交属性和情感干扰，将其简化为纯粹的空间几何位移。',
+    truth: '你和他打了一年盘，可能都不知道他在哪上班。'
+  },
+};
+
+// ========== 状态 ==========
+let answered = {};
+
+// ========== 功能函数 ==========
+function startTest() {
+  document.getElementById('landing').style.display = 'none';
+  document.getElementById('quiz').style.display = 'block';
+  document.getElementById('result').style.display = 'none';
+  answered = {};
+  renderAllQuestions();
+}
+
+function renderAllQuestions() {
+  const container = document.getElementById('questionsList');
+  let html = '';
+  let qNum = 0;
+
+  questions.forEach((q, idx) => {
+    if (q.section) {
+      html += '<div class="section-header">' + q.section + '</div>';
+    }
+    qNum++;
+    html += '<div class="question-card" id="qcard' + idx + '">';
+    html += '<div class="q-number">第 ' + qNum + ' / ' + questions.length + ' 题</div>';
+    html += '<div class="q-text">' + q.q + '</div>';
+    html += '<div class="options" id="qopts' + idx + '">';
+
+    if (q.multi) {
+      html += '<div class="multi-options options">';
+      q.opts.forEach((o, oi) => {
+        html += '<button class="opt-btn" onclick="toggleMulti(' + idx + ',' + oi + ')" id="mopt_' + idx + '_' + oi + '">' + o.text + '</button>';
+      });
+      html += '</div>';
+      html += '<div class="multi-hint">可多选，点击即自动保存</div>';
+    } else {
+      q.opts.forEach((o, oi) => {
+        html += '<button class="opt-btn" onclick="selectSingle(' + idx + ',' + oi + ')" id="sopt_' + idx + '_' + oi + '">' + o.text + '</button>';
+      });
+    }
+    html += '</div></div>';
+  });
+
+  container.innerHTML = html;
+  updateProgress();
+}
+
+function selectSingle(qIdx, oIdx) {
+  const q = questions[qIdx];
+  const opt = q.opts[oIdx];
+
+  // Clear previous
+  q.opts.forEach((_, i) => {
+    const el = document.getElementById('sopt_' + qIdx + '_' + i);
+    if (el) el.classList.remove('selected');
+  });
+
+  // Mark selected
+  document.getElementById('sopt_' + qIdx + '_' + oIdx).classList.add('selected');
+
+  // Record answer
+  answered[qIdx] = { type: 'single', optIdx: oIdx, scores: opt.scores };
+
+  // Mark card
+  document.getElementById('qcard' + qIdx).classList.add('answered');
+
+  updateProgress();
+  checkAllAnswered();
+}
+
+let multiSelections = {};
+
+function toggleMulti(qIdx, oIdx) {
+  const key = qIdx + '_' + oIdx;
+  if (!multiSelections[qIdx]) multiSelections[qIdx] = new Set();
+
+  const el = document.getElementById('mopt_' + key);
+  if (multiSelections[qIdx].has(oIdx)) {
+    multiSelections[qIdx].delete(oIdx);
+    el.classList.remove('selected');
+  } else {
+    multiSelections[qIdx].add(oIdx);
+    el.classList.add('selected');
+  }
+
+  // Auto-answer if at least one selected
+  if (multiSelections[qIdx].size > 0) {
+    answered[qIdx] = { type: 'multi', optIdxs: Array.from(multiSelections[qIdx]), values: Array.from(multiSelections[qIdx]).map(i => questions[qIdx].opts[i].value) };
+    document.getElementById('qcard' + qIdx).classList.add('answered');
+  } else {
+    delete answered[qIdx];
+    document.getElementById('qcard' + qIdx).classList.remove('answered');
+  }
+  updateProgress();
+  checkAllAnswered();
+}
+
+
+
+function updateProgress() {
+  const total = questions.length;
+  const done = Object.keys(answered).length;
+  document.getElementById('progressFill').style.width = ((done / total) * 100) + '%';
+}
+
+function checkAllAnswered() {
+  const total = questions.length;
+  const done = Object.keys(answered).length;
+  document.getElementById('submitBtn').disabled = (done < total);
+}
+
+function calculateResult() {
+  // Build user vector
+  const dimScores = {};
+  for (const dim of dimensionOrder) {
+    dimScores[dim] = [];
+  }
+
+  for (const [qIdx, ans] of Object.entries(answered)) {
+    const q = questions[parseInt(qIdx)];
+    if (ans.type === 'single') {
+      const opt = q.opts[ans.optIdx];
+      for (const [dim, val] of Object.entries(opt.scores)) {
+        if (dimScores[dim]) dimScores[dim].push(val);
+      }
+    } else if (ans.type === 'multi') {
+      ans.optIdxs.forEach(i => {
+        for (const [dim, val] of Object.entries(q.opts[i].scores)) {
+          if (dimScores[dim]) dimScores[dim].push(val);
+        }
+      });
+    }
+  }
+
+  const userVector = dimensionOrder.map(d => {
+    if (dimScores[d] && dimScores[d].length > 0) {
+      const sum = dimScores[d].reduce((a, b) => a + b, 0);
+      return Math.round(sum / dimScores[d].length);
+    }
+    return 2;
+  });
+
+  // Check PARTY ANIMAL trigger
+  const q26Ans = answered[26];
+  const isPartyAnimal = q26Ans && q26Ans.values && q26Ans.values.includes('C');
+
+  // Calculate Manhattan distances
+  let bestMatch = null;
+  let minDistance = Infinity;
+  const distances = {};
+
+  for (const [key, proto] of Object.entries(prototypes)) {
+    let d = 0;
+    for (let i = 0; i < 15; i++) {
+      d += Math.abs(userVector[i] - proto.vector[i]);
+    }
+    distances[key] = d;
+    if (d < minDistance) {
+      minDistance = d;
+      bestMatch = key;
+    }
+  }
+
+  // Special intercept
+  if (isPartyAnimal && distances['PARTY_ANIMAL'] < 15) {
+    bestMatch = 'PARTY_ANIMAL';
+    minDistance = distances['PARTY_ANIMAL'];
+  }
+
+  // Fallback
+  if (minDistance > 12) {
+    bestMatch = 'GIGILORD';
+    minDistance = distances['GIGILORD'];
+  }
+
+  const matchRate = Math.round((1 - minDistance / 30) * 100);
+
+  return { bestMatch, minDistance, matchRate, userVector, dimScores, distances };
+}
+
+function showResult() {
+  const result = calculateResult();
+  const proto = prototypes[result.bestMatch];
+
+  document.getElementById('quiz').style.display = 'none';
+  const resultDiv = document.getElementById('result');
+  resultDiv.style.display = 'block';
+
+  const sorted = Object.entries(result.distances).sort((a, b) => a[1] - b[1]).slice(0, 5);
+  let rankHTML = '';
+  sorted.forEach(([key, dist], rank) => {
+    const p = prototypes[key];
+    const m = Math.round((1 - dist / 30) * 100);
+    const isBest = key === result.bestMatch;
+    rankHTML += '<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #F3F4F6;' + (isBest ? 'color:#F97316;font-weight:700;' : '') + '">'
+      + '<span>' + (rank + 1) + '. ' + p.emoji + ' ' + p.chinese + '</span>'
+      + '<span>' + m + '%</span></div>';
+  });
+
+  // Teammate / Nemesis Info
+  function parseRelation(str, fallbackName, fallbackDesc) {
+    if (!str) return { name: fallbackName, desc: fallbackDesc };
+    const match = str.match(/^\s*(.*?)\s*\((.*)\)\s*$/);
+    if (match) return { name: match[1], desc: match[2] };
+    return { name: str, desc: '默契配合' };
+  }
+  
+  const tm = parseRelation(proto.teammate, '可靠螺丝钉', '完美辅助');
+  const nem = parseRelation(proto.nemesis, '规则大法官', '理念冲突');
+
+  resultDiv.innerHTML = '<div class="result-card">'
+    + '<div class="result-header">'
+      + '<div style="font-size:0.7rem;color:#9CA3AF;letter-spacing:2px;margin-bottom:8px;">FBTI 极限飞盘人格测试</div>'
+      + '<span class="result-emoji">' + proto.emoji + '</span>'
+      + '<div class="result-name">' + proto.name + '</div>'
+      + '<div class="result-chinese">' + proto.chinese + '</div>'
+      + '<div class="result-tags">' + proto.tags.map(t => '<span class="tag">' + t + '</span>').join('') + '</div>'
+      + '<div class="match-badge">匹配度 ' + result.matchRate + '%</div>'
+    + '</div>'
+
+    + '<div class="portrait-section">'
+      + '<div class="portrait-title">📝 盘场画像</div>'
+      + '<div class="portrait-text">' + proto.portrait + '</div>'
+      + '<div class="pseudo-truth">'
+        + '<div class="mini-card">'
+          + '<div class="mini-label">🔬 伪科学解读</div>'
+          + '<div class="mini-text">' + proto.pseudoscience + '</div>'
+        + '</div>'
+        + '<div class="mini-card">'
+          + '<div class="mini-label">💔 扎心真相</div>'
+          + '<div class="mini-text">' + proto.truth + '</div>'
+        + '</div>'
+      + '</div>'
+    + '</div>'
+
+    + '<div class="relations-section">'
+      + '<div class="relation-box teammate">'
+        + '<div class="relation-label">💚 最佳拍档</div>'
+        + '<div class="relation-name">' + tm.name + '</div>'
+        + '<div class="relation-desc">' + tm.desc + '</div>'
+      + '</div>'
+      + '<div class="relation-box nemesis">'
+        + '<div class="relation-label">⚔️ 命中宿敌</div>'
+        + '<div class="relation-name">' + nem.name + '</div>'
+        + '<div class="relation-desc">' + nem.desc + '</div>'
+      + '</div>'
+    + '</div>'
+
+    + '<div class="share-footer">© FBTI 2.0 | 截图分享至朋友圈</div>'
+    + '<button class="btn-restart" onclick="restartTest()">再测一次</button>'
+    + '<div class="credits" style="text-align:center;margin-top:1.5rem;"><p>参考 <a href="https://sbti.unun.dev" target="_blank">SBTI</a></p></div>'
+  + '</div>';
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+
+function restartTest() {
+  document.getElementById('result').style.display = 'none';
+  document.getElementById('landing').style.display = 'flex';
+  multiSelections = {};
+}
+</script>
+</body>
+</html>
